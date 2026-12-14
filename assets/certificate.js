@@ -1,4 +1,5 @@
-/* Foundation Class certificate generator — runs fully in the browser. */
+/* Foundation Class certificate generator. Certificates are drawn in the browser;
+   saved signatures go to /api/signatures (Vercel Blob) when available. */
 (function () {
   'use strict';
 
@@ -10,7 +11,7 @@
 
   const SIGNERS = [
     { name: 'Pastor Anthonia Amadi', title: 'Lead Pastor' },
-    { name: 'Pastor Chibie Amadi', title: 'Supporting Pastor' }
+    { name: 'Pastor Divine Oladejo', title: 'Discipleship Coordinator' }
   ];
 
   // A4 landscape at 300 dpi
@@ -25,6 +26,39 @@
     return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
+  /* ---------------- Online signature storage (/api/signatures) ---------------- */
+  // online: true  -> signatures are saved on the server and shared by every device
+  // online: false -> server storage isn't available; signatures are saved on this device
+  const store = { online: false, passcode: '', remote: {} };
+
+  async function api(method, body, query) {
+    const res = await fetch('/api/signatures' + (query || ''), {
+      method,
+      cache: 'no-store',
+      headers: Object.assign({ 'x-cert-passcode': store.passcode }, body ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* not JSON: no API on this host */ }
+    return { status: res.status, data };
+  }
+
+  // Returns 'ok' | 'wrong'. Falls back to a local check when the API isn't there.
+  async function checkPasscode(code) {
+    store.passcode = code;
+    try {
+      const { status, data } = await api('GET');
+      if (status === 401) return 'wrong';
+      if (status === 200 && data) {
+        store.online = !!data.online;
+        store.remote = data.signatures || {};
+        return 'ok';
+      }
+    } catch (e) { /* offline or no API */ }
+    store.online = false;
+    return (await sha256(code)) === PASSCODE_HASH ? 'ok' : 'wrong';
+  }
+
   function unlock() {
     $('certGate').hidden = true;
     $('certApp').hidden = false;
@@ -33,9 +67,13 @@
 
   $('gateForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const ok = (await sha256($('gateCode').value.trim())) === PASSCODE_HASH;
-    if (ok) {
-      sessionStorage.setItem('certUnlocked', '1');
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    const code = $('gateCode').value.trim();
+    const result = await checkPasscode(code);
+    btn.disabled = false;
+    if (result === 'ok') {
+      sessionStorage.setItem('certPass', code);
       unlock();
     } else {
       $('gateError').hidden = false;
@@ -153,7 +191,7 @@
     }
     s.pad.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      s.pad.setPointerCapture(e.pointerId);
+      try { s.pad.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
       drawing = true;
       last = pos(e); mid = last;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -212,8 +250,9 @@
       img.src = URL.createObjectURL(f);
     });
 
-    /* ---- Save signature on this device (localStorage) ---- */
-    const key = 'spreadcity.certSignature.' + el.dataset.signer;
+    /* ---- Save signature: online (all devices) or, if unavailable, on this device ---- */
+    const signerId = el.dataset.signer;
+    const key = 'spreadcity.certSignature.' + signerId;
     const saveBtn = el.querySelector('.cert-save');
     const forgetBtn = el.querySelector('.cert-forget');
     const status = el.querySelector('.cert-sign-status');
@@ -226,12 +265,13 @@
       clearTimeout(statusTimer);
       statusTimer = setTimeout(() => { status.hidden = true; }, 4000);
     }
-    function hasSaved() {
-      try { return !!localStorage.getItem(key); } catch (e) { return false; }
+    function localSaved() {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
     }
     function refreshSaved() {
-      forgetBtn.hidden = !hasSaved();
+      forgetBtn.hidden = !(store.online ? store.remote[signerId] : localSaved());
     }
+    saveBtn.textContent = store.online ? 'Save signature (all devices)' : 'Save signature on this device';
 
     // Put an image into the drawing pad, centred, and switch to Draw mode.
     function placeInPad(img) {
@@ -245,11 +285,28 @@
       schedule();
     }
 
-    saveBtn.addEventListener('click', () => {
+    saveBtn.addEventListener('click', async () => {
       const img = s.getImage();
       if (!img) { flash('Draw or upload a signature first.', true); return; }
+      const dataUrl = img.toDataURL('image/png');
+      if (store.online) {
+        saveBtn.disabled = true;
+        flash('Saving…');
+        try {
+          const { status, data } = await api('POST', { signer: signerId, image: dataUrl });
+          if (status !== 200) throw new Error((data && data.error) || 'Save failed');
+          store.remote[signerId] = dataUrl;
+          refreshSaved();
+          flash('Signature saved online. It will load on any device after the passcode.');
+        } catch (e) {
+          flash('Could not save online: ' + e.message + '. Check your connection and try again.', true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+        return;
+      }
       try {
-        localStorage.setItem(key, img.toDataURL('image/png'));
+        localStorage.setItem(key, dataUrl);
         refreshSaved();
         flash('Signature saved. It will load automatically on this device.');
       } catch (e) {
@@ -257,7 +314,22 @@
       }
     });
 
-    forgetBtn.addEventListener('click', () => {
+    forgetBtn.addEventListener('click', async () => {
+      if (store.online) {
+        forgetBtn.disabled = true;
+        try {
+          const { status, data } = await api('DELETE', null, '?signer=' + signerId);
+          if (status !== 200) throw new Error((data && data.error) || 'Remove failed');
+          store.remote[signerId] = null;
+          refreshSaved();
+          flash('Saved signature removed for all devices.');
+        } catch (e) {
+          flash('Could not remove: ' + e.message, true);
+        } finally {
+          forgetBtn.disabled = false;
+        }
+        return;
+      }
       try { localStorage.removeItem(key); } catch (e) {}
       refreshSaved();
       flash('Saved signature removed from this device.');
@@ -265,8 +337,7 @@
 
     s.loadSaved = () => {
       refreshSaved();
-      let data = null;
-      try { data = localStorage.getItem(key); } catch (e) {}
+      const data = store.online ? store.remote[signerId] : localSaved();
       if (!data) return;
       const img = new Image();
       img.onload = () => { placeInPad(img); flash('Saved signature loaded.'); };
@@ -581,6 +652,12 @@
     started = true;
 
     $('gradDate').value = todayISO();
+    const note = $('storageNote');
+    note.textContent = store.online
+      ? 'Saved signatures are stored online and load on any device after the passcode.'
+      : 'Online signature storage is not set up yet, so saved signatures stay on this device only.';
+    note.classList.toggle('is-local', !store.online);
+    note.hidden = false;
     document.querySelectorAll('.cert-sign').forEach((el) => signers.push(setupSigner(el)));
     requestAnimationFrame(() => signers.forEach((s) => { s.sizePad(); s.loadSaved(); }));
 
@@ -608,5 +685,9 @@
     schedule();
   }
 
-  if (sessionStorage.getItem('certUnlocked') === '1') unlock();
+  // Stay unlocked for this tab: re-check the remembered passcode (also reloads online signatures).
+  const remembered = sessionStorage.getItem('certPass');
+  if (remembered) {
+    checkPasscode(remembered).then((r) => (r === 'ok' ? unlock() : sessionStorage.removeItem('certPass')));
+  }
 })();

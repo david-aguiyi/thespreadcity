@@ -1,2 +1,4 @@
+# /certificate is kept out of search results by a noindex tag and X-Robots-Tag header.
+# It is NOT blocked here on purpose: crawlers must be able to fetch it to see the noindex.
 User-agent: *
-Disallow: /certificate
+Disallow: /api/

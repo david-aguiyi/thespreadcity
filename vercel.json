@@ -4,6 +4,11 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "cleanUrls": true,
+  "headers": [
+    { "source": "/certificate", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/certificate.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }] },
+    { "source": "/api/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ],
   "redirects": [
     { "source": "/conference", "destination": "/soulwinnersconference", "permanent": true },
     { "source": "/conference.html", "destination": "/soulwinnersconference", "permanent": true }

@@ -981,3 +981,6 @@ select.form-control option{background:#0c0f18;color:#fff}
 .cert-save:hover,.cert-forget:hover{color:#fff}
 .cert-sign-status{font-size:.85rem;color:#7fd99a}
 .cert-sign-status.is-error{color:#ff8a5c}
+.cert-storage-note{margin-top:14px;font-size:.85rem;line-height:1.5;padding:10px 14px;border-radius:10px;border:1px solid rgba(127,217,154,.35);color:#9fe3b4;background:rgba(127,217,154,.06)}
+.cert-storage-note.is-local{border-color:rgba(255,138,92,.35);color:#ffb08f;background:rgba(255,138,92,.06)}
+.cert-save:disabled,.cert-forget:disabled{opacity:.5;cursor:wait}
