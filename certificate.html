@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Foundation Class Certificate — The SpreadCity</title>
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="cert-page">
+
+<!-- HEADER -->
+<header id="header" class="solid">
+  <a href="/" class="logo">
+    <img src="assets/logo.svg" class="logo-img" alt="The SpreadCity" />
+  </a>
+</header>
+
+<!-- PASSCODE GATE -->
+<section class="cert-gate" id="certGate">
+  <form class="cert-gate-box" id="gateForm" autocomplete="off">
+    <div class="eyebrow">Admin Only</div>
+    <h1 class="display">Certificate<br><span class="o">Generator</span></h1>
+    <p>Enter the admin passcode to continue.</p>
+    <input type="password" id="gateCode" class="cert-input" placeholder="Passcode" required />
+    <button type="submit" class="btn btn-orange">Unlock</button>
+    <div class="cert-error" id="gateError" hidden>Incorrect passcode. Try again.</div>
+  </form>
+</section>
+
+<!-- GENERATOR -->
+<section class="cert-app" id="certApp" hidden>
+  <div class="wrap cert-grid">
+    <form class="cert-form" id="certForm" autocomplete="off" onsubmit="return false">
+      <div class="eyebrow">Foundation Class</div>
+      <h1 class="display">Certificate <span class="o">Generator</span></h1>
+
+      <label class="cert-label" for="gradName">Graduate's full name *</label>
+      <input type="text" id="gradName" class="cert-input" placeholder="e.g. Adebayo Oluwaseun Johnson" maxlength="80" />
+
+      <div class="cert-row">
+        <div>
+          <label class="cert-label" for="gradDate">Completion date</label>
+          <input type="date" id="gradDate" class="cert-input" />
+        </div>
+        <div>
+          <label class="cert-label" for="gradCohort">Class / batch (optional)</label>
+          <input type="text" id="gradCohort" class="cert-input" placeholder="e.g. Batch 3, 2026" maxlength="60" />
+        </div>
+      </div>
+
+      <div class="cert-sign" data-signer="0">
+        <div class="cert-sign-head">
+          <span class="cert-label">Pastor Anthonia Amadi — Lead Pastor</span>
+          <div class="cert-toggle">
+            <button type="button" class="active" data-mode="draw">Draw</button>
+            <button type="button" data-mode="upload">Upload</button>
+          </div>
+        </div>
+        <div class="cert-pad-wrap">
+          <canvas class="cert-pad"></canvas>
+          <span class="cert-pad-hint">Sign here</span>
+        </div>
+        <div class="cert-upload" hidden>
+          <input type="file" accept="image/png,image/jpeg,image/webp" />
+          <img class="cert-upload-preview" alt="" hidden />
+        </div>
+        <div class="cert-sign-tools">
+          <button type="button" class="cert-clear">Clear signature</button>
+          <button type="button" class="cert-save">Save signature on this device</button>
+          <button type="button" class="cert-forget" hidden>Remove saved signature</button>
+        </div>
+        <div class="cert-sign-status" hidden></div>
+      </div>
+
+      <div class="cert-sign" data-signer="1">
+        <div class="cert-sign-head">
+          <span class="cert-label">Pastor Chibie Amadi — Supporting Pastor</span>
+          <div class="cert-toggle">
+            <button type="button" class="active" data-mode="draw">Draw</button>
+            <button type="button" data-mode="upload">Upload</button>
+          </div>
+        </div>
+        <div class="cert-pad-wrap">
+          <canvas class="cert-pad"></canvas>
+          <span class="cert-pad-hint">Sign here</span>
+        </div>
+        <div class="cert-upload" hidden>
+          <input type="file" accept="image/png,image/jpeg,image/webp" />
+          <img class="cert-upload-preview" alt="" hidden />
+        </div>
+        <div class="cert-sign-tools">
+          <button type="button" class="cert-clear">Clear signature</button>
+          <button type="button" class="cert-save">Save signature on this device</button>
+          <button type="button" class="cert-forget" hidden>Remove saved signature</button>
+        </div>
+        <div class="cert-sign-status" hidden></div>
+      </div>
+
+      <div class="cert-error" id="formError" hidden></div>
+
+      <div class="cert-actions">
+        <button type="button" class="btn btn-orange" id="dlPdf"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+        <button type="button" class="btn btn-ghost" id="dlPng"><i class="fa-solid fa-image"></i> Download PNG</button>
+      </div>
+      <button type="button" class="cert-next" id="nextGrad">Reset for next graduate (keeps signatures)</button>
+    </form>
+
+    <div class="cert-preview">
+      <div class="cert-label">Live preview</div>
+      <canvas id="certPreview"></canvas>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="assets/certificate.js"></script>
+</body>
+</html>
