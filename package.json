@@ -1,0 +1,11 @@
+{
+  "name": "thespreadcity",
+  "private": true,
+  "description": "The SpreadCity website. Static pages plus a small API for certificate signatures.",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}
