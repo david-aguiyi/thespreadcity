@@ -931,3 +931,53 @@ select.form-control option{background:#0c0f18;color:#fff}
   .pass-head{flex-direction:column;gap:10px;text-align:center}
   .pass-meta{grid-template-columns:1fr}
 }
+
+/* ---------- Foundation Class Certificate Generator (admin) ---------- */
+.cert-page{min-height:100vh}
+.cert-page [hidden]{display:none !important}
+.cert-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:140px 20px 60px}
+.cert-gate-box{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px;padding:44px 36px;border:1px solid var(--line);border-radius:18px;background:var(--ink)}
+.cert-gate-box h1,.cert-form h1{font-size:clamp(2.4rem,4.5vw,3.4rem)}
+.cert-gate-box .o,.cert-form h1 .o{color:var(--orange)}
+.cert-gate-box .btn{justify-content:center}
+.cert-app{padding:130px 0 80px}
+.cert-grid{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:48px;align-items:start}
+.cert-form{display:flex;flex-direction:column;gap:10px}
+.cert-form h1{margin:6px 0 18px}
+.cert-label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);margin-top:8px}
+.cert-input{width:100%;font:inherit;font-size:1rem;color:#fff;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:13px 14px;outline:none;transition:border-color .2s}
+.cert-input:focus{border-color:var(--blue-glow)}
+.cert-input[type=date]{color-scheme:dark}
+.cert-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cert-sign{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--ink);display:flex;flex-direction:column;gap:10px}
+.cert-sign-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cert-sign-head .cert-label{margin:0;color:#fff;text-transform:none;letter-spacing:0;font-size:.92rem}
+.cert-toggle{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.cert-toggle button{font:inherit;font-size:.76rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;background:transparent;color:var(--grey);border:0;cursor:pointer}
+.cert-toggle button.active{background:var(--blue);color:#fff}
+.cert-pad-wrap{position:relative;border-radius:10px;overflow:hidden;background:#fbf8f1}
+.cert-pad{display:block;width:100%;height:160px;touch-action:none;cursor:crosshair}
+.cert-pad-hint{position:absolute;left:14px;bottom:12px;font-size:.8rem;color:#9aa0ac;pointer-events:none;border-top:1px dashed #c8ccd4;padding-top:4px;right:14px}
+.cert-upload{display:flex;flex-direction:column;gap:10px;font-size:.9rem;color:var(--text-p)}
+.cert-upload-preview{max-height:120px;object-fit:contain;background:#fbf8f1;border-radius:10px;padding:10px}
+.cert-clear,.cert-next{align-self:flex-start;font:inherit;font-size:.82rem;color:var(--grey);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.cert-clear:hover,.cert-next:hover{color:#fff}
+.cert-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.cert-actions .btn{cursor:pointer;font-family:inherit}
+.cert-next{margin-top:8px}
+.cert-error{color:#ff8a5c;font-size:.9rem}
+.cert-preview{position:sticky;top:110px;display:flex;flex-direction:column;gap:12px}
+.cert-preview canvas{width:100%;height:auto;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.55);background:#fbf8f1}
+@media (max-width:900px){
+  .cert-grid{grid-template-columns:1fr}
+  .cert-preview{position:static;order:-1}
+  .cert-app .wrap{padding:0 20px}
+  .cert-row{grid-template-columns:1fr}
+}
+.cert-sign-tools{display:flex;flex-wrap:wrap;gap:8px 18px}
+.cert-save,.cert-forget{font:inherit;font-size:.82rem;background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.cert-save{color:var(--blue-glow)}
+.cert-forget{color:#ff8a5c}
+.cert-save:hover,.cert-forget:hover{color:#fff}
+.cert-sign-status{font-size:.85rem;color:#7fd99a}
+.cert-sign-status.is-error{color:#ff8a5c}
