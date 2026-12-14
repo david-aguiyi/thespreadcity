@@ -403,32 +403,109 @@
       setSpacing(ctx, 0);
     });
 
-    // Seal
-    const sy = 2040, r = 190;
-    ctx.fillStyle = BLUE;
-    ctx.beginPath(); ctx.arc(cx, sy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = PAPER; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(cx, sy, r - 26, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = ORANGE; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.arc(cx, sy, r + 14, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = PAPER;
-    ctx.font = '400 70px Anton';
+    drawStarSeal(ctx, cx, 2075);
+  }
+
+  // Shiny gold starburst with a glossy blue centre and the word GRADUATE.
+  function starPath(ctx, x, y, points, outer, inner, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const rad = i % 2 === 0 ? outer : inner;
+      const a = rot + (i * Math.PI) / points;
+      const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function goldGradient(ctx, x, y, r) {
+    const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+    g.addColorStop(0, '#8a6417');
+    g.addColorStop(0.22, '#f7dc7c');
+    g.addColorStop(0.4, '#c8922c');
+    g.addColorStop(0.55, '#fff4c8');
+    g.addColorStop(0.72, '#d4a23a');
+    g.addColorStop(1, '#7a5512');
+    return g;
+  }
+
+  function sparkle(ctx, x, y, s) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath();
+    ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y);
+    ctx.quadraticCurveTo(x, y, x, y + s); ctx.quadraticCurveTo(x, y, x - s, y);
+    ctx.quadraticCurveTo(x, y, x, y - s);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStarSeal(ctx, x, y) {
+    const R = 215, inner = 172, disc = 150;
+    const rot = -Math.PI / 2;
+
+    // Gold starburst with a soft shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(10,12,18,.35)';
+    ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+    starPath(ctx, x, y, 16, R, inner, rot);
+    ctx.fillStyle = goldGradient(ctx, x, y, R);
+    ctx.fill();
+    ctx.restore();
+    starPath(ctx, x, y, 16, R, inner, rot);
+    ctx.strokeStyle = 'rgba(122,85,18,.55)'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Fine inner gold star rim
+    starPath(ctx, x, y, 16, R - 22, inner - 16, rot);
+    ctx.strokeStyle = 'rgba(255,244,200,.8)'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Glossy blue disc
+    const bg = ctx.createRadialGradient(x - disc * 0.35, y - disc * 0.45, disc * 0.1, x, y, disc);
+    bg.addColorStop(0, '#5f93ff');
+    bg.addColorStop(0.45, BLUE);
+    bg.addColorStop(1, '#001667');
+    ctx.beginPath(); ctx.arc(x, y, disc, 0, Math.PI * 2);
+    ctx.fillStyle = bg; ctx.fill();
+
+    // Gold rings
+    ctx.lineWidth = 12; ctx.strokeStyle = goldGradient(ctx, x, y, disc);
+    ctx.beginPath(); ctx.arc(x, y, disc, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(247,220,124,.85)';
+    ctx.beginPath(); ctx.arc(x, y, disc - 22, 0, Math.PI * 2); ctx.stroke();
+
+    // Gloss highlight on the upper half of the disc
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, disc - 8, 0, Math.PI * 2); ctx.clip();
+    const hl = ctx.createLinearGradient(x, y - disc, x, y + 10);
+    hl.addColorStop(0, 'rgba(255,255,255,.38)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hl;
+    ctx.beginPath(); ctx.ellipse(x, y - disc * 0.42, disc * 0.86, disc * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // GRADUATE in gold
+    ctx.save();
+    // Size the word so it sits comfortably inside the inner gold ring
+    const maxTextW = (disc - 22) * 2 * 0.72;
+    let fs = 56;
     setSpacing(ctx, 4);
-    ctx.fillText('FOUNDATION', cx, sy + 8);
-    ctx.font = '700 24px Manrope';
-    setSpacing(ctx, 5);
-    ctx.fillText('THE SPREADCITY', cx, sy - 66);
-    ctx.font = '700 28px Manrope';
-    setSpacing(ctx, 8);
-    ctx.fillText('GRADUATE', cx, sy + 80);
+    do { ctx.font = `400 ${fs}px Anton`; fs -= 2; } while (ctx.measureText('GRADUATE').width > maxTextW && fs > 20);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,10,60,.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+    const tg = ctx.createLinearGradient(x, y - 40, x, y + 40);
+    tg.addColorStop(0, '#fff4c8');
+    tg.addColorStop(0.5, '#f2c75a');
+    tg.addColorStop(1, '#c08a24');
+    ctx.fillStyle = tg;
+    ctx.fillText('GRADUATE', x + 2, y + 3);
+    ctx.restore();
     setSpacing(ctx, 0);
 
-    // Footer
-    ctx.fillStyle = MUTED;
-    ctx.font = '600 34px Manrope';
-    setSpacing(ctx, 8);
-    ctx.fillText('THESPREADCITY.ORG', cx, H - 190);
-    setSpacing(ctx, 0);
+    // Sparkles for shine
+    sparkle(ctx, x - disc * 0.55, y - disc * 0.62, 26);
+    sparkle(ctx, x + R * 0.78, y - R * 0.62, 20);
+    sparkle(ctx, x - R * 0.82, y + R * 0.5, 14);
   }
 
   let pending = false;
