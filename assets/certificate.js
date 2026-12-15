@@ -448,8 +448,8 @@
     ctx.fillText('FOUNDATION CLASS', cx, 1615);
     setSpacing(ctx, 0);
     ctx.font = '500 62px Manrope';
-    const cohort = $('gradCohort').value.trim();
-    ctx.fillText('of The SpreadCity' + (cohort ? ' — ' + cohort : ''), cx, 1715);
+    const batch = $('gradCohort').value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    ctx.fillText('of The SpreadCity' + (batch ? ' — Discipleship Class ' + batch : ''), cx, 1715);
     ctx.fillStyle = MUTED;
     ctx.font = 'italic 500 54px Manrope';
     ctx.fillText('Given this ' + formatDate($('gradDate').value), cx, 1810);
@@ -664,6 +664,11 @@
     document.querySelectorAll('.cert-sign').forEach((el) => signers.push(setupSigner(el)));
     requestAnimationFrame(() => signers.forEach((s) => { s.sizePad(); s.loadSaved(); }));
 
+    // Batch box accepts digits only (typed or pasted).
+    $('gradCohort').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '');
+      if (digits !== e.target.value) e.target.value = digits;
+    });
     ['gradName', 'gradDate', 'gradCohort'].forEach((id) => $(id).addEventListener('input', schedule));
     $('dlPng').addEventListener('click', downloadPng);
     $('dlPdf').addEventListener('click', downloadPdf);
