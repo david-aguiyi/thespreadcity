@@ -653,13 +653,14 @@
     started = true;
 
     $('gradDate').value = todayISO();
-    const note = $('storageNote');
-    note.textContent = store.online
-      ? 'Saved signatures are stored online and load on any device after the passcode.'
-      : 'Online signature storage is not set up yet, so saved signatures stay on this device only.' +
+    // Only speak up when online storage isn't working; when it works, stay quiet.
+    if (!store.online) {
+      const note = $('storageNote');
+      note.textContent = 'Online signature storage is not available, so saved signatures stay on this device only.' +
         (store.error ? ' (Details: ' + store.error + ')' : '');
-    note.classList.toggle('is-local', !store.online);
-    note.hidden = false;
+      note.classList.add('is-local');
+      note.hidden = false;
+    }
     document.querySelectorAll('.cert-sign').forEach((el) => signers.push(setupSigner(el)));
     requestAnimationFrame(() => signers.forEach((s) => { s.sizePad(); s.loadSaved(); }));
 
