@@ -29,7 +29,7 @@
   /* ---------------- Online signature storage (/api/signatures) ---------------- */
   // online: true  -> signatures are saved on the server and shared by every device
   // online: false -> server storage isn't available; signatures are saved on this device
-  const store = { online: false, passcode: '', remote: {} };
+  const store = { online: false, passcode: '', remote: {}, error: '' };
 
   async function api(method, body, query) {
     const res = await fetch('/api/signatures' + (query || ''), {
@@ -52,6 +52,7 @@
       if (status === 200 && data) {
         store.online = !!data.online;
         store.remote = data.signatures || {};
+        store.error = data.storageError || '';
         return 'ok';
       }
     } catch (e) { /* offline or no API */ }
@@ -655,7 +656,8 @@
     const note = $('storageNote');
     note.textContent = store.online
       ? 'Saved signatures are stored online and load on any device after the passcode.'
-      : 'Online signature storage is not set up yet, so saved signatures stay on this device only.';
+      : 'Online signature storage is not set up yet, so saved signatures stay on this device only.' +
+        (store.error ? ' (Details: ' + store.error + ')' : '');
     note.classList.toggle('is-local', !store.online);
     note.hidden = false;
     document.querySelectorAll('.cert-sign').forEach((el) => signers.push(setupSigner(el)));

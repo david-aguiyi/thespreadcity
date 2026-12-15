@@ -8,7 +8,9 @@
 // Every request must send the admin passcode in the "x-cert-passcode" header.
 // Settings (Vercel → Project → Settings → Environment Variables):
 //   CERT_PASSCODE          the admin passcode (falls back to the original default if unset)
-//   BLOB_READ_WRITE_TOKEN  added automatically when a Blob store is connected to the project
+//   BLOB_STORE_ID          added automatically when a Blob store is connected (newer stores;
+//                          auth uses Vercel's built-in OIDC token), or
+//   BLOB_READ_WRITE_TOKEN  added automatically by older Blob stores
 const crypto = require('crypto');
 
 const DEFAULT_PASSCODE_SHA256 = '7698fa87c657f2ae3cdf20703915d3ee2c35c88da7a73a2c90567bb70c5295a9';
@@ -57,14 +59,15 @@ module.exports = async function handler(req, res) {
   }
 
   // Passcode is right but no Blob store is connected yet: tell the page to save on the device instead.
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return send(res, 200, { online: false, signatures: {} });
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
+    return send(res, 200, { online: false, signatures: {}, storageError: 'No Blob store is connected to this project.' });
   }
 
   const blob = require('@vercel/blob');
 
-  try {
-    if (req.method === 'GET') {
+  if (req.method === 'GET') {
+    // Never lock the admin out because of a storage problem: report it and let the page save locally.
+    try {
       const signatures = {};
       for (const s of SIGNERS) {
         const [latest] = await blobsFor(blob, s);
@@ -75,7 +78,13 @@ module.exports = async function handler(req, res) {
           : null;
       }
       return send(res, 200, { online: true, signatures });
+    } catch (err) {
+      console.error('signatures api: could not read Blob store', err);
+      return send(res, 200, { online: false, signatures: {}, storageError: String((err && err.message) || err) });
     }
+  }
+
+  try {
 
     if (req.method === 'POST') {
       const { signer, image } = await readJson(req);
@@ -107,6 +116,6 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { error: 'Method not allowed' });
   } catch (err) {
     console.error('signatures api error', err);
-    return send(res, 500, { error: 'Could not reach signature storage' });
+    return send(res, 500, { error: 'Could not reach signature storage (' + String((err && err.message) || err).slice(0, 200) + ')' });
   }
 };
